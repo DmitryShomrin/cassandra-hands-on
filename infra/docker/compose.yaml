@@ -1,0 +1,82 @@
+# Local lab cluster: one node by default, three with the "cluster" profile.
+# Use the Makefile in the repo root rather than calling this file directly.
+
+name: cassandra-lab
+
+x-cassandra: &cassandra
+  image: cassandra:${CASSANDRA_VERSION:-5.0.9}
+  restart: "no"
+  healthcheck:
+    # cqlsh answers only after the node has finished joining the cluster.
+    test: ["CMD-SHELL", "cqlsh -e 'SELECT release_version FROM system.local' > /dev/null"]
+    interval: 15s
+    timeout: 15s
+    retries: 20
+    start_period: 60s
+
+x-environment: &environment
+  CASSANDRA_CLUSTER_NAME: cassandra-lab
+  CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+  CASSANDRA_DC: dc1
+  # One rack on purpose. See "Why one rack?" in infra/docker/README.md.
+  CASSANDRA_RACK: rack1
+  CASSANDRA_SEEDS: cassandra-1
+  MAX_HEAP_SIZE: ${MAX_HEAP_SIZE:-512M}
+  HEAP_NEWSIZE: ${HEAP_NEWSIZE:-128M}
+
+services:
+  cassandra-1:
+    <<: *cassandra
+    container_name: cassandra-1
+    hostname: cassandra-1
+    environment: *environment
+    ports:
+      # Localhost only: the lab has no authentication.
+      - "127.0.0.1:${CQL_PORT:-9042}:9042"
+    volumes:
+      - data-1:/var/lib/cassandra
+    networks:
+      lab:
+        ipv4_address: 172.28.0.11
+
+  cassandra-2:
+    <<: *cassandra
+    container_name: cassandra-2
+    hostname: cassandra-2
+    profiles: [cluster]
+    environment: *environment
+    depends_on:
+      cassandra-1:
+        condition: service_healthy
+    volumes:
+      - data-2:/var/lib/cassandra
+    networks:
+      lab:
+        ipv4_address: 172.28.0.12
+
+  cassandra-3:
+    <<: *cassandra
+    container_name: cassandra-3
+    hostname: cassandra-3
+    profiles: [cluster]
+    environment: *environment
+    # Nodes join one at a time, so node 3 waits for node 2.
+    depends_on:
+      cassandra-2:
+        condition: service_healthy
+    volumes:
+      - data-3:/var/lib/cassandra
+    networks:
+      lab:
+        ipv4_address: 172.28.0.13
+
+networks:
+  lab:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+
+volumes:
+  data-1:
+  data-2:
+  data-3:
