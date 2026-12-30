@@ -70,6 +70,30 @@ services:
       lab:
         ipv4_address: 172.28.0.13
 
+  # Shells for the labs that use code. They share the network with the nodes, so the
+  # drivers can reach every node. Start one with "docker compose run --rm python" or "go".
+  python:
+    build: ./clients/python
+    profiles: [python]
+    command: bash
+    working_dir: /repo
+    volumes:
+      - ../..:/repo
+    networks:
+      - lab
+
+  go:
+    image: golang:1.27
+    profiles: [go]
+    command: bash
+    working_dir: /repo
+    volumes:
+      - ../..:/repo
+      - go-modules:/go/pkg/mod
+      - go-build:/root/.cache/go-build
+    networks:
+      - lab
+
 networks:
   lab:
     ipam:
@@ -80,3 +104,6 @@ volumes:
   data-1:
   data-2:
   data-3:
+  # Downloaded Go modules and build results, so that they are not fetched every time.
+  go-modules:
+  go-build:

@@ -28,6 +28,16 @@ exits with code 137, it ran out of memory.
 The addresses are fixed so you can match `nodetool` output to containers. If the subnet
 clashes with one of yours, change it in `compose.yaml`.
 
+## Python and Go
+
+Some labs use code. These open a shell in a container that can reach all nodes, with this
+repo mounted:
+
+```bash
+docker compose -f infra/docker/compose.yaml run --rm python
+docker compose -f infra/docker/compose.yaml run --rm go
+```
+
 ## Settings
 
 Set these in your shell or in `infra/docker/.env`: `CASSANDRA_VERSION`, `MAX_HEAP_SIZE`,
