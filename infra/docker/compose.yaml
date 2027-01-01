@@ -70,6 +70,18 @@ services:
       lab:
         ipv4_address: 172.28.0.13
 
+  # Only for labs that add a node. Start it with "docker compose up -d cassandra-4" when the
+  # other three are running. It has no named volume, so "rm -sfv" removes its data too.
+  cassandra-4:
+    <<: *cassandra
+    container_name: cassandra-4
+    hostname: cassandra-4
+    profiles: [extra]
+    environment: *environment
+    networks:
+      lab:
+        ipv4_address: 172.28.0.14
+
   # Shells for the labs that use code. They share the network with the nodes, so the
   # drivers can reach every node. Start one with "docker compose run --rm python" or "go".
   python:

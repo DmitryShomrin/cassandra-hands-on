@@ -24,6 +24,7 @@ exits with code 137, it ran out of memory.
 | cassandra-1 | 172.28.0.11 (also `127.0.0.1:9042` on your machine) |
 | cassandra-2 | 172.28.0.12 |
 | cassandra-3 | 172.28.0.13 |
+| cassandra-4 | 172.28.0.14 (only in labs that add a node) |
 
 The addresses are fixed so you can match `nodetool` output to containers. If the subnet
 clashes with one of yours, change it in `compose.yaml`.
